@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kero Hafıza</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;
+ background:linear-gradient(135deg,#101827,#263d60);
+ color:white;font-family:Arial;text-align:center
+}
+h1{font-size:34px;color:#ffc857}
+button{cursor:pointer}
+#new{
+ background:#ffc857;border:0;border-radius:12px;
+ padding:13px 24px;font-weight:bold;font-size:17px
+}
+.info{display:flex;justify-content:center;gap:25px;margin:20px}
+.info div{background:#263d60;padding:12px;border-radius:12px}
+#game{
+ max-width:450px;margin:20px auto;
+ display:grid;grid-template-columns:repeat(4,1fr);gap:10px
+}
+.card{
+ aspect-ratio:1;background:#385579;border:2px solid #6686aa;
+ border-radius:13px;font-size:34px;color:white
+}
+.card.open,.card.done{background:#ffc857;color:#172033}
+.card.done{opacity:.6}
+#message{font-size:19px;min-height:30px;color:#ffc857}
+</style>
+</head>
+<body>
+
+<h1>🧠 KERO HAFIZA</h1>
+<p>Aynı resimleri eşleştir ve kazan!</p>
+
+<div class="info">
+ <div>Hamle: <b id="moves">0</b></div>
+ <div>Süre: <b id="time">0</b></div>
+ <div>Eşleşme: <b id="score">0/8</b></div>
+</div>
+
+<button id="new">YENİ OYUN</button>
+<div id="message">Oyuna başla!</div>
+<div id="game"></div>
+
+<script>
+const emojis=["🍎","🚀","🐱","⚽","🌈","🎸","🦋","🍕"];
+let first=null,locked=false,moves=0,score=0,seconds=0,timer=null;
+
+function start(){
+ clearInterval(timer);
+ first=null;locked=false;moves=0;score=0;seconds=0;
+ document.getElementById("moves").textContent=0;
+ document.getElementById("time").textContent=0;
+ document.getElementById("score").textContent="0/8";
+ document.getElementById("message").textContent="Kartların eşlerini bul!";
+ const deck=[...emojis,...emojis].sort(()=>Math.random()-.5);
+ const game=document.getElementById("game");
+ game.innerHTML="";
+ deck.forEach(emoji=>{
+  const card=document.createElement("button");
+  card.className="card";
+  card.textContent="❓";
+  card.dataset.emoji=emoji;
+  card.onclick=()=>flip(card);
+  game.appendChild(card);
+ });
+}
+
+function flip(card){
+ if(locked||card.classList.contains("open")||card.classList.contains("done"))return;
+ if(!timer)timer=setInterval(()=>{
+  seconds++;
+  document.getElementById("time").textContent=seconds;
+ },1000);
+
+ card.classList.add("open");
+ card.textContent=card.dataset.emoji;
+
+ if(!first){first=card;return}
+
+ moves++;
+ document.getElementById("moves").textContent=moves;
+
+ if(first.dataset.emoji===card.dataset.emoji){
+  first.classList.replace("open","done");
+  card.classList.replace("open","done");
+  first=null;
+  score++;
+  document.getElementById("score").textContent=score+"/8";
+  if(score===8){
+   clearInterval(timer);
+   document.getElementById("message").textContent="🎉 TEBRİKLER! KAZANDIN!";
+  }
+ }else{
+  locked=true;
+  const old=first;
+  first=null;
+  setTimeout(()=>{
+   old.classList.remove("open");
+   card.classList.remove("open");
+   old.textContent="❓";
+   card.textContent="❓";
+   locked=false;
+  },800);
+ }
+}
+
+document.getElementById("new").onclick=start;
+start();
+</script>
+</body>
+</html>
